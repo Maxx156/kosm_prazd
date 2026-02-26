@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | Космические праздники</title>
+    <meta name="description" content="Ваши заявки на праздники">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 0;
+            margin-top: 76px;
+        }
+        .orders-table {
+            background-color: var(--card-color);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px var(--shadow-color);
+        }
+        .orders-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            padding: 15px;
+        }
+        .orders-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+        .badge-guest {
+            background-color: #6c757d;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+        }
+        .badge-user {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навигация (с профилем) -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-rocket"></i>
+                Космические праздники
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#services">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#characters">Персонажи</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="gallery.html">Галерея</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contacts.html">Контакты</a>
+                    </li>
+                    <!-- Кнопки входа/регистрации -->
+                    <li class="nav-item" id="authButtons">
+                        <button class="btn btn-outline-primary btn-sm me-2" data-bs-toggle="modal" data-bs-target="#loginModal">Вход</button>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#registerModal">Регистрация</button>
+                    </li>
+                    <!-- Приветствие пользователя -->
+                    <li class="nav-item" id="userGreeting" style="display: none;">
+                        <span class="navbar-text me-2" id="greetingText"></span>
+                        <a href="profile.html" class="navbar-text me-2" id="profileLink" style="display: none;">
+                            <i class="fas fa-user"></i> Профиль
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" id="logoutBtn">Выйти</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="theme-toggle" id="themeToggle">
+                            <i class="fas fa-moon"></i>
+                            <span>Темная</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Заголовок страницы профиля -->
+    <section class="profile-header">
+        <div class="container">
+            <h1 class="display-5 fw-bold" data-aos="fade-up">Личный кабинет</h1>
+            <p class="lead" data-aos="fade-up" data-aos-delay="100">История ваших заявок</p>
+        </div>
+    </section>
+
+    <!-- Таблица заявок -->
+    <section class="py-5">
+        <div class="container">
+            <div class="orders-table" data-aos="fade-up">
+                <table class="table table-responsive">
+                    <thead>
+                        <tr>
+                            <th>Дата заявки</th>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Услуга</th>
+                            <th>Дата праздника</th>
+                            <th>Дети</th>
+                            <th>Пожелания</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-list">
+                        <!-- Данные будут загружены через JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-4" id="noOrdersMessage" style="display: none;">
+                <p class="text-muted">Пока нет ни одной заявки.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Модальное окно входа -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Вход в личный кабинет</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Пароль</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" form="loginForm" class="btn btn-primary">Войти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Регистрация</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="registerName" class="form-label">Имя</label>
+                            <input type="text" class="form-control" id="registerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label">Пароль</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerConfirmPassword" class="form-label">Подтверждение пароля</label>
+                            <input type="password" class="form-control" id="registerConfirmPassword" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" form="registerForm" class="btn btn-primary">Зарегистрироваться</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5>
+                        <i class="fas fa-rocket me-2 text-primary"></i>
+                        Космические праздники
+                    </h5>
+                    <p class="text-muted">
+                        ИП Иванов И.И.<br>
+                        ИНН 1234567890<br>
+                        ОГРНИП 1234567890123
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Навигация</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="index.html" class="text-muted text-decoration-none">Главная</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="index.html#services" class="text-muted text-decoration-none">Услуги</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="index.html#characters" class="text-muted text-decoration-none">Персонажи</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="gallery.html" class="text-muted text-decoration-none">Галерея</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="contacts.html" class="text-muted text-decoration-none">Контакты</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Контакты</h5>
+                    <p class="mb-2">
+                        <i class="fas fa-phone me-2 text-primary"></i>
+                        <a href="tel:+79991234567" class="text-muted text-decoration-none">+7 (999) 123-45-67</a>
+                    </p>
+                    <p class="mb-2">
+                        <i class="fab fa-whatsapp me-2 text-primary"></i>
+                        <a href="https://wa.me/79991234567" class="text-muted text-decoration-none">+7 (999) 123-45-67</a>
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-envelope me-2 text-primary"></i>
+                        <a href="mailto:info@cosmic-party.ru" class="text-muted text-decoration-none">info@cosmic-party.ru</a>
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center text-muted small">
+                © 2026 Космические праздники. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init();
+        });
+    </script>
+
+    <!-- Скрипт для страницы профиля -->
+    <script>
+        (function() {
+            // Проверка авторизации
+            const currentUser = JSON.parse(localStorage.getItem('cosmic_current_user'));
+            if (!currentUser) {
+                // Если не авторизован, перенаправляем на главную
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Получение заявок
+            const orders = JSON.parse(localStorage.getItem('cosmic_orders')) || [];
+            const tbody = document.getElementById('orders-list');
+            const noOrdersMsg = document.getElementById('noOrdersMessage');
+
+            if (orders.length === 0) {
+                noOrdersMsg.style.display = 'block';
+            } else {
+                orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // сначала новые
+                orders.forEach(order => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(order.createdAt).toLocaleDateString('ru-RU')}</td>
+                        <td>${order.name || '-'}</td>
+                        <td>${order.phone || '-'}</td>
+                        <td>${order.email || '-'}</td>
+                        <td>${order.service || '-'}</td>
+                        <td>${order.date ? new Date(order.date).toLocaleDateString('ru-RU') : '-'}</td>
+                        <td>${order.children || '-'}</td>
+                        <td>${order.comments || '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
